@@ -1,0 +1,418 @@
+/* Hadi: slow-down alerts for boats in Al Dhafra's dugong feeding grounds.
+   Runs in the browser; trips are stored on this device only. */
+(function () {
+  'use strict';
+
+  const D = window.HADI_DATA;
+  const STORE = 'hadi-v1';
+  const KN = 1.943844; // knots per metre per second
+  const $app = document.getElementById('app');
+
+  /* ---------- text ---------- */
+  const T = {
+    en: {
+      navSkipper: 'Skipper', navTrips: 'Trips', navRangers: 'Rangers', navAbout: 'About', lang: 'العربية',
+      speed: 'Speed', knots: 'knots', limit: 'Limit in feeding zones', status: 'Status',
+      outside: 'Outside feeding zones', inside: 'Dugong feeding zone', slowNow: 'SLOW DOWN: dugong feeding area',
+      slowSub: 'Dugongs graze here and surface to breathe. Keep below', thanks: 'Thank you for going slow',
+      start: 'Start trip', stop: 'End trip', demo: 'Demo trip (simulated GPS)', noGps: 'Location is not available on this device. Use the demo trip to try the app.',
+      waiting: 'Waiting for GPS…', gpsAcc: 'GPS accuracy', sound: 'Sound and vibration', centre: 'Follow boat',
+      tripSaved: 'Trip saved. See it under Trips.', denied: 'Location permission was refused. Allow it in your browser settings, or use the demo trip.',
+      nextZone: 'Nearest feeding zone', inZoneFor: 'In zones', overFor: 'Too fast in zones', alerts: 'Alerts',
+      demoNote: 'Simulated trip: positions are generated, not real.'
+    },
+    ar: {
+      navSkipper: 'الربّان', navTrips: 'الرحلات', navRangers: 'الحرّاس', navAbout: 'عن التطبيق', lang: 'English',
+      speed: 'السرعة', knots: 'عقدة', limit: 'الحد في مناطق الرعي', status: 'الحالة',
+      outside: 'خارج مناطق رعي الأطوم', inside: 'منطقة رعي الأطوم', slowNow: 'خفّف السرعة: منطقة رعي الأطوم',
+      slowSub: 'الأطوم يرعى هنا ويصعد للتنفس. حافظ على سرعة أقل من', thanks: 'شكراً لتخفيف السرعة',
+      start: 'ابدأ الرحلة', stop: 'أنهِ الرحلة', demo: 'رحلة تجريبية (موقع محاكى)', noGps: 'الموقع غير متاح على هذا الجهاز. استخدم الرحلة التجريبية.',
+      waiting: 'بانتظار تحديد الموقع…', gpsAcc: 'دقة الموقع', sound: 'الصوت والاهتزاز', centre: 'تتبّع القارب',
+      tripSaved: 'حُفظت الرحلة. تجدها في الرحلات.', denied: 'رُفض إذن الموقع. اسمح به من إعدادات المتصفح أو استخدم الرحلة التجريبية.',
+      nextZone: 'أقرب منطقة رعي', inZoneFor: 'داخل المناطق', overFor: 'سرعة زائدة في المناطق', alerts: 'التنبيهات',
+      demoNote: 'رحلة محاكاة: المواقع مولّدة وليست حقيقية.'
+    }
+  };
+
+  /* ---------- storage ---------- */
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } }
+  let db = load() || { lang: 'en', limitKn: 7, sound: true, trips: [] };
+  db.trips = db.trips || []; db.limitKn = db.limitKn || 7;
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(db)); return true; }
+    catch (e) { toast('Storage is full: export and delete some trips.'); return false; }
+  }
+  const tr = k => (T[db.lang] || T.en)[k] || T.en[k] || k;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+  const fmtDT = ms => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const mins = s => s < 60 ? Math.round(s) + ' s' : Math.round(s / 60) + ' min';
+
+  /* ---------- geometry ---------- */
+  function hav(a, b) {
+    const R = 6371008.8, r = Math.PI / 180, dLat = (b[1] - a[1]) * r, dLon = (b[0] - a[0]) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function bearing(a, b) {
+    const r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r);
+    const x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  function inRing(pt, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  // index each zone polygon with its bounding box for a fast check
+  const POLYS = [];
+  (D.zones.features || []).forEach((f, idx) => eachPolygon(f.geometry, rings => {
+    let b = [180, 90, -180, -90];
+    rings[0].forEach(p => { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; });
+    POLYS.push({ rings, b, idx });
+  }));
+  function zoneAt(lon, lat) {
+    for (const P of POLYS) {
+      if (lon < P.b[0] || lon > P.b[2] || lat < P.b[1] || lat > P.b[3]) continue;
+      if (inRing([lon, lat], P.rings[0]) && !P.rings.slice(1).some(h => inRing([lon, lat], h))) return P;
+    }
+    return null;
+  }
+  function nearestZone(lon, lat) {
+    let best = null, bd = Infinity;
+    for (const P of POLYS) {
+      const cx = Math.max(P.b[0], Math.min(lon, P.b[2])), cy = Math.max(P.b[1], Math.min(lat, P.b[3]));
+      if (hav([lon, lat], [cx, cy]) > bd) continue;
+      const ring = P.rings[0], step = Math.max(1, Math.floor(ring.length / 60));
+      for (let i = 0; i < ring.length; i += step) { const d = hav([lon, lat], ring[i]); if (d < bd) { bd = d; best = ring[i]; } }
+    }
+    return best ? { d: bd, at: best } : null;
+  }
+
+  /* ---------- alert sound ---------- */
+  let audio = null;
+  function beep() {
+    if (!db.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35].forEach(t0 => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.0001;
+        o.connect(g); g.connect(audio.destination);
+        const t = audio.currentTime + t0; g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.start(t); o.stop(t + 0.3);
+      });
+    } catch (e) { /* sound not available */ }
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  }
+
+  /* ---------- trip engine ---------- */
+  let trip = null, watchId = null, simTimer = null, lastFix = null, overCount = 0, lastAlert = 0, map = null;
+
+  function newTrip(kind) {
+    return { id: 't' + Date.now().toString(36), kind, start: Date.now(), end: null, limitKn: db.limitKn, pts: [], alerts: 0, simulated: kind === 'demo' };
+  }
+
+  function onFix(lon, lat, tMs, speedMs, acc) {
+    let kn = speedMs != null && !isNaN(speedMs) ? speedMs * KN : null;
+    if (kn == null && lastFix) { const dt = (tMs - lastFix.t) / 1000; if (dt > 0) kn = hav([lastFix.lon, lastFix.lat], [lon, lat]) / dt * KN; }
+    kn = kn == null ? 0 : kn;
+    const heading = lastFix && hav([lastFix.lon, lastFix.lat], [lon, lat]) > 3 ? bearing([lastFix.lon, lastFix.lat], [lon, lat]) : (lastFix ? lastFix.heading : 0);
+    const z = zoneAt(lon, lat), inZone = !!z, over = inZone && kn > db.limitKn;
+    // two fixes in a row above the limit before alerting, so one bad GPS reading does not set it off
+    overCount = over ? overCount + 1 : 0;
+    const alerting = overCount >= 2;
+    if (alerting && Date.now() - lastAlert > 20000) { lastAlert = Date.now(); beep(); if (trip) trip.alerts++; }
+    lastFix = { lon, lat, t: tMs, kn, heading, inZone, over: alerting, acc };
+    if (trip) {
+      const prev = trip.pts[trip.pts.length - 1];
+      if (!prev || tMs - prev.t >= 4000 || prev.inZone !== inZone || prev.over !== alerting) {
+        trip.pts.push({ t: tMs, lon: +lon.toFixed(5), lat: +lat.toFixed(5), kn: +kn.toFixed(1), inZone, over: alerting });
+      }
+    }
+    paintSkipper();
+  }
+
+  function startGps() {
+    if (!('geolocation' in navigator)) { toast(tr('noGps')); return; }
+    stopAll();
+    trip = newTrip('gps'); lastFix = null; overCount = 0; beepUnlock();
+    watchId = navigator.geolocation.watchPosition(
+      p => onFix(p.coords.longitude, p.coords.latitude, p.timestamp || Date.now(), p.coords.speed, p.coords.accuracy),
+      err => { toast(err.code === 1 ? tr('denied') : tr('noGps')); },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }
+    );
+    if (map) map.follow = true;
+    paintSkipper();
+  }
+
+  // Demo: a boat crosses the largest feeding zone at speed, is warned, slows, then speeds up after leaving.
+  function demoRoute() {
+    // pick the biggest zone that is a short crossing (under about 10 km wide), so the demo stays short
+    const bboxOf = f => { let b = [180, 90, -180, -90]; eachPolygon(f.geometry, r => r[0].forEach(p => { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; })); return b; };
+    const cands = (D.zones.features || []).map(f => ({ f, b: bboxOf(f) })).filter(x => x.b[2] - x.b[0] > 0.02 && x.b[2] - x.b[0] < 0.1)
+      .sort((x, y) => (y.f.properties.a || 0) - (x.f.properties.a || 0));
+    const pick = cands[0] || { b: bboxOf(D.zones.features[0]) };
+    const b = pick.b;
+    const cy = (b[1] + b[3]) / 2;
+    // find a latitude line through the zone that really crosses it
+    let lat = cy;
+    for (let k = 0; k < 20; k++) { const l = b[1] + (b[3] - b[1]) * (0.5 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.04); if (zoneAt((b[0] + b[2]) / 2, l)) { lat = l; break; } }
+    return [[b[0] - 0.025, lat - 0.004], [b[2] + 0.025, lat + 0.004]];
+  }
+  function startDemo() {
+    stopAll();
+    trip = newTrip('demo'); lastFix = null; overCount = 0; beepUnlock();
+    const route = demoRoute(), total = hav(route[0], route[1]);
+    let pos = 0, t = Date.now(), kn = 22, calm = 0;
+    if (map) { map.set('route', route); map.follow = true; }
+    toast(tr('demoNote'));
+    const stepM = total / 110; // the demo always takes about 110 steps; time moves on by how long each step takes at that speed
+    simTimer = setInterval(() => {
+      const f = pos / total, lon = route[0][0] + (route[1][0] - route[0][0]) * f, lat = route[0][1] + (route[1][1] - route[0][1]) * f;
+      const z = zoneAt(lon, lat);
+      // the skipper reacts about 3 ticks after the alert, then keeps it slow until out of the zone
+      if (lastFix && lastFix.over) calm++;
+      kn = z ? (calm >= 3 ? 5 : 22) : (calm > 0 && !z ? 22 : kn);
+      if (!z && calm) calm = 0;
+      onFix(lon, lat, t, kn / KN, 8);
+      pos += stepM; t += stepM / (kn / KN) * 1000;
+      if (pos >= total) { finishTrip(); }
+    }, 350);
+    paintSkipper();
+  }
+  function beepUnlock() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { } }
+
+  function stopAll() {
+    if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+    watchId = null; if (simTimer) clearInterval(simTimer); simTimer = null;
+  }
+  function finishTrip() {
+    stopAll();
+    if (trip && trip.pts.length > 1) { trip.end = trip.pts[trip.pts.length - 1].t; db.trips.unshift(trip); save(); toast(tr('tripSaved')); }
+    trip = null; lastFix = null; overCount = 0;
+    if (map) map.set('route', null);
+    paintSkipper();
+  }
+
+  function summary(t) {
+    let inZ = 0, over = 0, dist = 0, maxIn = 0;
+    for (let i = 1; i < t.pts.length; i++) {
+      const a = t.pts[i - 1], b = t.pts[i], dt = (b.t - a.t) / 1000;
+      dist += hav([a.lon, a.lat], [b.lon, b.lat]);
+      if (b.inZone) { inZ += dt; maxIn = Math.max(maxIn, b.kn); }
+      if (b.over) over += dt;
+    }
+    return { inZ, over, dist, maxIn, mins: (t.pts[t.pts.length - 1].t - t.pts[0].t) / 1000 };
+  }
+
+  /* ---------- views ---------- */
+  function setNav(v) {
+    document.querySelectorAll('.tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+    document.getElementById('lang').textContent = tr('lang');
+    document.documentElement.lang = db.lang; document.body.dir = db.lang === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  function mountMap(el, opts) {
+    if (map) map.destroy();
+    map = new SeaMap(el, opts);
+    map.set('land', (D.land && D.land.features) || []);
+    map.set('zones', D.zones.features || []);
+    map.set('reserve', (D.reserve && D.reserve.features) || []);
+    return map;
+  }
+  function mapControls() {
+    return `<div class="mapctl"><button type="button" data-z="1.6" aria-label="Zoom in">+</button><button type="button" data-z="0.625" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Show whole area">⤢</button></div>`;
+  }
+  function bindMapControls() {
+    document.querySelectorAll('.mapctl button').forEach(b => b.addEventListener('click', () => {
+      if (!map) return;
+      if (b.dataset.z === 'fit') { map.follow = false; map.fit(D.meta.bounds); } else map.zoom(+b.dataset.z);
+    }));
+  }
+
+  function viewSkipper() {
+    setNav('skipper');
+    $app.innerHTML = `
+      <section class="skipper">
+        <div id="banner" class="banner" aria-live="assertive"></div>
+        <div class="dash">
+          <div class="big"><div class="label">${tr('speed')}</div><div class="num" id="spd">–</div><div class="unit">${tr('knots')}</div></div>
+          <div class="side">
+            <div><div class="label">${tr('status')}</div><div id="st" class="st">${tr('outside')}</div></div>
+            <div><div class="label">${tr('nextZone')}</div><div id="nz">–</div></div>
+            <div><label class="label" for="lim">${tr('limit')}</label>
+              <div class="limit"><input id="lim" type="number" min="3" max="20" step="1" inputmode="numeric" value="${db.limitKn}"> <span>${tr('knots')}</span></div></div>
+          </div>
+        </div>
+        <div class="mapwrap"><canvas id="map" aria-label="Map of seagrass slow zones"></canvas>${mapControls()}</div>
+        <div class="btns" id="ctl"></div>
+        <label class="chk"><input type="checkbox" id="snd" ${db.sound ? 'checked' : ''}> ${tr('sound')}</label>
+        <p class="muted small" id="gpsinfo"></p>
+      </section>`;
+    mountMap(document.getElementById('map'));
+    bindMapControls();
+    document.getElementById('lim').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 3 && v <= 20) { db.limitKn = v; save(); } else e.target.value = db.limitKn; });
+    document.getElementById('snd').addEventListener('change', e => { db.sound = e.target.checked; save(); });
+    paintSkipper();
+  }
+
+  function paintSkipper() {
+    const ctl = document.getElementById('ctl'); if (!ctl) return;
+    const running = !!trip;
+    ctl.innerHTML = running
+      ? `<button class="btn danger" id="stop">${tr('stop')}</button>${trip.simulated ? `<span class="pill">${tr('demoNote')}</span>` : ''}`
+      : `<button class="btn primary" id="go">${tr('start')}</button><button class="btn" id="demo">${tr('demo')}</button>`;
+    if (running) document.getElementById('stop').onclick = finishTrip;
+    else { document.getElementById('go').onclick = startGps; document.getElementById('demo').onclick = startDemo; }
+    const f = lastFix, ban = document.getElementById('banner');
+    document.getElementById('spd').textContent = f ? f.kn.toFixed(1) : '–';
+    document.getElementById('st').textContent = f ? (f.inZone ? tr('inside') : tr('outside')) : (running ? tr('waiting') : tr('outside'));
+    document.getElementById('st').className = 'st' + (f && f.inZone ? ' in' : '');
+    if (f && f.over) { ban.className = 'banner over'; ban.innerHTML = `<b>${tr('slowNow')}</b><span>${tr('slowSub')} ${db.limitKn} ${tr('knots')}.</span>`; }
+    else if (f && f.inZone && f.kn <= db.limitKn) { ban.className = 'banner ok'; ban.innerHTML = `<b>${tr('inside')}</b><span>${tr('thanks')} · ${f.kn.toFixed(1)} / ${db.limitKn} ${tr('knots')}</span>`; }
+    else { ban.className = 'banner'; ban.innerHTML = ''; }
+    const nz = document.getElementById('nz');
+    if (f && !f.inZone) { const n = nearestZone(f.lon, f.lat); nz.textContent = n ? (n.d < 1000 ? Math.round(n.d) + ' m' : (n.d / 1000).toFixed(1) + ' km') : '–'; }
+    else nz.textContent = f ? '0 m' : '–';
+    document.getElementById('gpsinfo').textContent = f && f.acc && !trip?.simulated ? `${tr('gpsAcc')}: ±${Math.round(f.acc)} m` : '';
+    if (map) {
+      map.set('tracks', trip ? [trip.pts] : []);
+      map.set('boat', f ? { lon: f.lon, lat: f.lat, heading: f.heading, over: f.over, acc: trip && !trip.simulated ? f.acc : 0 } : null);
+      if (f && map.follow) { if (map.view.s < 6000) map.view.s = 9000; map.centerOn(f.lon, f.lat); }
+    }
+  }
+
+  function viewTrips() {
+    setNav('trips');
+    const rows = db.trips.map(t => { const s = summary(t); return `<li class="card trip">
+      <div class="row-head"><div><b>${fmtDT(t.start)}</b> ${t.simulated ? '<span class="pill">simulated</span>' : ''}${t.imported ? '<span class="pill">imported</span>' : ''}
+      <div class="muted small">${(s.dist / 1852).toFixed(1)} nautical miles · ${mins(s.mins)} · limit ${t.limitKn} kn</div></div>
+      <div class="btns"><button class="btn small" data-show="${t.id}">Map</button><button class="btn small" data-exp="${t.id}">Export</button><button class="btn small danger" data-del="${t.id}">Delete</button></div></div>
+      <div class="stats"><div><b>${mins(s.inZ)}</b><span>${tr('inZoneFor')}</span></div><div class="${s.over ? 'bad' : ''}"><b>${mins(s.over)}</b><span>${tr('overFor')}</span></div><div><b>${t.alerts}</b><span>${tr('alerts')}</span></div><div><b>${s.maxIn.toFixed(1)} kn</b><span>top speed in zones</span></div></div></li>`; }).join('');
+    $app.innerHTML = `<h1>Your trips</h1>
+      <p class="lead">Trips stay on this phone. Exporting a trip gives a file with times, positions and speeds only: no name, phone number or boat registration.</p>
+      <div class="mapwrap short"><canvas id="map" aria-label="Trip map"></canvas>${mapControls()}</div>
+      ${rows ? `<ul class="list">${rows}</ul>` : '<div class="empty">No trips yet. Start a trip or a demo trip from the Skipper screen.</div>'}
+      ${db.trips.length ? '<div class="btns"><button class="btn" id="expall">Export all trips</button></div>' : ''}`;
+    mountMap(document.getElementById('map')); bindMapControls();
+    if (db.trips[0]) showTrip(db.trips[0]);
+    $app.querySelectorAll('[data-show]').forEach(b => b.onclick = () => showTrip(db.trips.find(t => t.id === b.dataset.show)));
+    $app.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => download([db.trips.find(t => t.id === b.dataset.exp)]));
+    $app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Delete this trip from this phone?')) return; db.trips = db.trips.filter(t => t.id !== b.dataset.del); save(); viewTrips(); });
+    const ea = document.getElementById('expall'); if (ea) ea.onclick = () => download(db.trips);
+  }
+  function showTrip(t) {
+    if (!t || !map) return;
+    map.set('tracks', [t.pts]);
+    let b = [180, 90, -180, -90]; t.pts.forEach(p => { b = [Math.min(b[0], p.lon), Math.min(b[1], p.lat), Math.max(b[2], p.lon), Math.max(b[3], p.lat)]; });
+    map.fit([b[0] - 0.01, b[1] - 0.01, b[2] + 0.01, b[3] + 0.01], 20);
+  }
+  function download(trips) {
+    const clean = trips.map(t => ({ app: 'hadi', v: 1, kind: t.kind, simulated: !!t.simulated, start: t.start, end: t.end, limitKn: t.limitKn, alerts: t.alerts, pts: t.pts }));
+    const blob = new Blob([JSON.stringify({ trips: clean }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hadi-trips-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* rangers: where do boats go too fast inside feeding zones? */
+  const CELL = 0.005; // about 500 m
+  function hotspots(trips) {
+    const cells = new Map();
+    trips.forEach(t => t.pts.forEach((p, i) => {
+      if (!p.inZone) return;
+      const k = Math.floor(p.lon / CELL) + ':' + Math.floor(p.lat / CELL);
+      const c = cells.get(k) || { lon0: Math.floor(p.lon / CELL) * CELL, lat0: Math.floor(p.lat / CELL) * CELL, n: 0, over: 0, maxKn: 0, trips: new Set() };
+      c.n++; if (p.over) c.over++; c.maxKn = Math.max(c.maxKn, p.kn); c.trips.add(t.id || t.start);
+      cells.set(k, c);
+    }));
+    return [...cells.values()].map(c => Object.assign(c, { lon1: c.lon0 + CELL, lat1: c.lat0 + CELL, share: c.over / c.n, nTrips: c.trips.size }))
+      .sort((a, b) => b.over - a.over || b.n - a.n);
+  }
+  function viewRangers() {
+    setNav('rangers');
+    const all = db.trips, real = all.filter(t => !t.simulated);
+    const hs = hotspots(all);
+    hs.forEach(c => { const a = 0.25 + 0.6 * c.share; c.color = c.over ? `rgba(214,47,47,${a.toFixed(2)})` : 'rgba(31,122,72,0.35)'; });
+    $app.innerHTML = `<h1>Speeding hotspots in feeding zones</h1>
+      <p class="lead">For rangers and the reserve team: each square is about 500 m across. Red squares are where boats went faster than their limit inside a seagrass zone; the darker, the larger the share of readings over the limit.</p>
+      <p class="muted small">${all.length} trips on this device (${real.length} real, ${all.length - real.length} simulated). In this prototype, trips from other phones are added by importing their exported files.</p>
+      <div class="btns"><label class="btn"><input type="file" id="imp" accept="application/json,.json" multiple hidden> Import trip files</label><button class="btn" id="fleet">Add 20 simulated trips</button></div>
+      <div class="mapwrap"><canvas id="map" aria-label="Hotspot map"></canvas>${mapControls()}</div>
+      ${hs.length ? `<table class="simple"><thead><tr><th>Square (centre)</th><th class="num">Trips</th><th class="num">Readings over limit</th><th class="num">Top speed</th></tr></thead><tbody>${hs.slice(0, 10).map(c => `<tr><td>${(c.lat0 + CELL / 2).toFixed(3)}, ${(c.lon0 + CELL / 2).toFixed(3)}</td><td class="num">${c.nTrips}</td><td class="num">${c.over} of ${c.n}</td><td class="num">${c.maxKn.toFixed(1)} kn</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No trips through feeding zones yet.</div>'}`;
+    mountMap(document.getElementById('map')); bindMapControls();
+    map.set('cells', hs);
+    document.getElementById('imp').addEventListener('change', async e => {
+      let added = 0;
+      for (const file of e.target.files) {
+        try { const j = JSON.parse(await file.text()); (j.trips || []).forEach(t => { if (t.app === 'hadi' && Array.isArray(t.pts) && !db.trips.some(x => x.start === t.start && x.pts.length === t.pts.length)) { db.trips.push(Object.assign(t, { id: 't' + t.start.toString(36) + Math.random().toString(36).slice(2, 5), imported: true })); added++; } }); }
+        catch (err) { toast('Could not read ' + file.name); }
+      }
+      save(); toast(added + ' trips imported'); viewRangers();
+    });
+    document.getElementById('fleet').onclick = () => { simulateFleet(20); save(); viewRangers(); };
+  }
+  // simulated boats crossing random zones; some slow down, some do not
+  function simulateFleet(n) {
+    const feats = (D.zones.features || []).slice().sort((a, b) => (b.properties.a || 0) - (a.properties.a || 0)).slice(0, 12);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const f = feats[Math.floor(rnd() * feats.length)];
+      let b = [180, 90, -180, -90]; eachPolygon(f.geometry, r => r[0].forEach(p => { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }));
+      const lat = b[1] + (b[3] - b[1]) * (0.3 + 0.4 * rnd()), a = [b[0] - 0.02, lat + (rnd() - 0.5) * 0.02], c = [b[2] + 0.02, lat + (rnd() - 0.5) * 0.02];
+      const careful = rnd() < 0.55, cruise = 14 + Math.round(rnd() * 14), total = hav(a, c);
+      const t = { id: 's' + i + Date.now().toString(36), kind: 'demo', simulated: true, start: Date.now() - (n - i) * 36e5, limitKn: 7, alerts: 0, pts: [] };
+      let pos = 0, time = t.start, inFor = 0;
+      while (pos < total) {
+        const fr = pos / total, lon = a[0] + (c[0] - a[0]) * fr, la = a[1] + (c[1] - a[1]) * fr, z = !!zoneAt(lon, la);
+        inFor = z ? inFor + 1 : 0;
+        const kn = z ? (careful && inFor > 2 ? 5 + rnd() * 2 : cruise) : cruise;
+        const over = z && kn > 7 && inFor > 1;
+        if (over && (!t.pts.length || !t.pts[t.pts.length - 1].over)) t.alerts++;
+        t.pts.push({ t: time, lon: +lon.toFixed(5), lat: +la.toFixed(5), kn: +kn.toFixed(1), inZone: z, over });
+        pos += kn / KN * 15; time += 15000;
+      }
+      t.end = time; db.trips.push(t);
+    }
+  }
+
+  function viewAbout() {
+    setNav('about');
+    const m = D.meta;
+    $app.innerHTML = `<h1>About Hadi</h1>
+      <p class="lead">Hadi (هادي, "slow and calm") warns skippers when they cross seagrass beds where dugongs feed around the Marawah Marine Biosphere Reserve, and shows rangers where boats speed through them.</p>
+      <div class="grid2">
+        <div class="card"><h2>Where the zones come from</h2>
+          <p>Seagrass beds from the <b>Allen Coral Atlas</b> benthic habitat map (${esc(m.source)}), processed in Google Earth Engine: seagrass pixels resampled to ${m.scaleM} m, widened by about ${m.bufferM} m so that nearby beds join into one zone, simplified, and patches under ${m.minKm2} km² dropped.</p>
+          <p><b>${m.nZones}</b> zones covering <b>${m.zoneKm2} km²</b> in the study area (${m.bounds.join(', ')}). Seagrass mapped inside the area: about ${m.seagrassKm2} km².</p>
+          <p class="muted small">Script: <code>gee/zones.js</code> in the repository. Data processed ${esc(m.made)}.</p></div>
+        <div class="card"><h2>Honest limits</h2><ul>
+          <li><b>Seagrass is not the same as dugongs.</b> Zones show where dugongs can feed, not where they are now.</li>
+          <li>The habitat map comes from satellite images and has errors, especially in deeper or murky water.</li>
+          <li>The ${db.limitKn}-knot limit is our suggestion, not an official rule. It can be changed on the Skipper screen.</li>
+          <li>Phone GPS speed can be off by a knot or two; the app waits for two readings over the limit before warning.</li>
+          <li><b>Not for navigation.</b> The map has no depths, channels or hazards.</li>
+          <li>Trips are saved on the phone only; there is no shared server yet.</li></ul></div>
+      </div>
+      <div class="card section"><h2>Settings on this phone</h2><div class="btns"><button class="btn danger" id="wipe">Delete all trips</button></div></div>`;
+    document.getElementById('wipe').onclick = () => { if (confirm('Delete all trips on this phone?')) { db.trips = []; save(); toast('All trips deleted.'); } };
+  }
+
+  function render() {
+    const h = location.hash.replace(/^#\/?/, '');
+    if (!trip && map) { map.destroy(); map = null; }
+    if (h === 'trips') { if (trip) { location.hash = '#/'; return; } viewTrips(); }
+    else if (h === 'rangers') { if (trip) { location.hash = '#/'; return; } viewRangers(); }
+    else if (h === 'about') { if (trip) { location.hash = '#/'; return; } viewAbout(); }
+    else viewSkipper();
+  }
+  document.getElementById('lang').addEventListener('click', () => { db.lang = db.lang === 'ar' ? 'en' : 'ar'; save(); render(); });
+  window.addEventListener('hashchange', render);
+  window.addEventListener('beforeunload', e => { if (trip) { e.preventDefault(); e.returnValue = ''; } });
+  render();
+
+  window.__hadi = { zoneAt, nearestZone, summary, hotspots, db: () => db }; // for automated tests
+})();
