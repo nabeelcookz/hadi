@@ -19,7 +19,8 @@
       waiting: 'Waiting for GPS…', gpsAcc: 'GPS accuracy', sound: 'Sound and vibration', centre: 'Follow boat',
       tripSaved: 'Trip saved. See it under Trips.', denied: 'Location permission was refused. Allow it in your browser settings, or use the demo trip.',
       nextZone: 'Nearest feeding zone', inZoneFor: 'In zones', overFor: 'Too fast in zones', alerts: 'Alerts',
-      demoNote: 'Simulated trip: positions are generated, not real.'
+      demoNote: 'Simulated trip: positions are generated, not real.',
+      unitM: 'm', unitKm: 'km', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fitAll: 'Show whole area', mapSlow: 'Map of seagrass slow zones', toLight: 'Switch to light theme', toDark: 'Switch to dark theme'
     },
     ar: {
       navSkipper: 'الربّان', navTrips: 'الرحلات', navRangers: 'الحرّاس', navAbout: 'عن التطبيق', lang: 'English',
@@ -30,7 +31,8 @@
       waiting: 'بانتظار تحديد الموقع…', gpsAcc: 'دقة الموقع', sound: 'الصوت والاهتزاز', centre: 'تتبّع القارب',
       tripSaved: 'حُفظت الرحلة. تجدها في الرحلات.', denied: 'رُفض إذن الموقع. اسمح به من إعدادات المتصفح أو استخدم الرحلة التجريبية.',
       nextZone: 'أقرب منطقة رعي', inZoneFor: 'داخل المناطق', overFor: 'سرعة زائدة في المناطق', alerts: 'التنبيهات',
-      demoNote: 'رحلة محاكاة: المواقع مولّدة وليست حقيقية.'
+      demoNote: 'رحلة محاكاة: المواقع مولّدة وليست حقيقية.',
+      unitM: 'م', unitKm: 'كم', zoomIn: 'تكبير', zoomOut: 'تصغير', fitAll: 'عرض المنطقة كاملة', mapSlow: 'خريطة مناطق التهدئة في الأعشاب البحرية', toLight: 'التبديل إلى المظهر الفاتح', toDark: 'التبديل إلى المظهر الداكن'
     }
   };
 
@@ -215,18 +217,26 @@
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
     document.getElementById('lang').textContent = tr('lang');
     document.documentElement.lang = db.lang; document.body.dir = db.lang === 'ar' ? 'rtl' : 'ltr';
+    paintTheme();
+  }
+
+  function paintTheme() {
+    const dark = document.documentElement.dataset.theme !== 'light', b = document.getElementById('theme');
+    b.setAttribute('aria-label', tr(dark ? 'toLight' : 'toDark')); b.title = b.getAttribute('aria-label');
+    document.querySelector('meta[name=theme-color]').content = dark ? '#06090f' : '#f4f6f9';
+    if (map) map.dirty = true;
   }
 
   function mountMap(el, opts) {
     if (map) map.destroy();
-    map = new SeaMap(el, opts);
+    map = new SeaMap(el, Object.assign({ units: () => [tr('unitM'), tr('unitKm'), db.lang === 'ar'] }, opts));
     map.set('land', (D.land && D.land.features) || []);
     map.set('zones', D.zones.features || []);
     map.set('reserve', (D.reserve && D.reserve.features) || []);
     return map;
   }
   function mapControls() {
-    return `<div class="mapctl"><button type="button" data-z="1.6" aria-label="Zoom in">+</button><button type="button" data-z="0.625" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Show whole area">⤢</button></div>`;
+    return `<div class="mapctl"><button type="button" data-z="1.6" aria-label="${tr('zoomIn')}" title="${tr('zoomIn')}">+</button><button type="button" data-z="0.625" aria-label="${tr('zoomOut')}" title="${tr('zoomOut')}">−</button><button type="button" data-z="fit" aria-label="${tr('fitAll')}" title="${tr('fitAll')}">⤢</button></div>`;
   }
   function bindMapControls() {
     document.querySelectorAll('.mapctl button').forEach(b => b.addEventListener('click', () => {
@@ -238,10 +248,11 @@
   function viewSkipper() {
     setNav('skipper');
     $app.innerHTML = `
-      <section class="skipper">
-        <div id="banner" class="banner" aria-live="assertive"></div>
+      <section class="skipper" data-state="safe">
         <div class="dash">
-          <div class="big"><div class="label">${tr('speed')}</div><div class="num" id="spd">–</div><div class="unit">${tr('knots')}</div></div>
+          <div class="big"><div class="label">${tr('speed')}</div>
+            <svg class="gauge" viewBox="0 0 120 96" aria-hidden="true"><path class="track" pathLength="100" d="M23 87A52 52 0 1 1 97 87"/><path class="arc" id="arc" pathLength="100" d="M23 87A52 52 0 1 1 97 87"/><path class="mark" id="mark" d="M60 4v12"/></svg>
+            <div class="num" id="spd">–</div><div class="unit">${tr('knots')}</div></div>
           <div class="side">
             <div><div class="label">${tr('status')}</div><div id="st" class="st">${tr('outside')}</div></div>
             <div><div class="label">${tr('nextZone')}</div><div id="nz">–</div></div>
@@ -249,10 +260,13 @@
               <div class="limit"><input id="lim" type="number" min="3" max="20" step="1" inputmode="numeric" value="${db.limitKn}"> <span>${tr('knots')}</span></div></div>
           </div>
         </div>
-        <div class="mapwrap"><canvas id="map" aria-label="Map of seagrass slow zones"></canvas>${mapControls()}</div>
-        <div class="btns" id="ctl"></div>
-        <label class="chk"><input type="checkbox" id="snd" ${db.sound ? 'checked' : ''}> ${tr('sound')}</label>
+        <div class="mapwrap"><canvas id="map" aria-label="${tr('mapSlow')}"></canvas>${mapControls()}</div>
         <p class="muted small" id="gpsinfo"></p>
+        <div class="dock">
+          <div id="banner" class="banner" aria-live="assertive"></div>
+          <div class="btns" id="ctl"></div>
+          <label class="chk"><input type="checkbox" id="snd" ${db.sound ? 'checked' : ''}> ${tr('sound')}</label>
+        </div>
       </section>`;
     mountMap(document.getElementById('map'));
     bindMapControls();
@@ -264,21 +278,27 @@
   function paintSkipper() {
     const ctl = document.getElementById('ctl'); if (!ctl) return;
     const running = !!trip;
-    ctl.innerHTML = running
+    const html = running
       ? `<button class="btn danger" id="stop">${tr('stop')}</button>${trip.simulated ? `<span class="pill">${tr('demoNote')}</span>` : ''}`
       : `<button class="btn primary" id="go">${tr('start')}</button><button class="btn" id="demo">${tr('demo')}</button>`;
+    if (ctl._html !== html) ctl.innerHTML = ctl._html = html;
     if (running) document.getElementById('stop').onclick = finishTrip;
     else { document.getElementById('go').onclick = startGps; document.getElementById('demo').onclick = startDemo; }
     const f = lastFix, ban = document.getElementById('banner');
     document.getElementById('spd').textContent = f ? f.kn.toFixed(1) : '–';
     document.getElementById('st').textContent = f ? (f.inZone ? tr('inside') : tr('outside')) : (running ? tr('waiting') : tr('outside'));
     document.getElementById('st').className = 'st' + (f && f.inZone ? ' in' : '');
-    if (f && f.over) { ban.className = 'banner over'; ban.innerHTML = `<b>${tr('slowNow')}</b><span>${tr('slowSub')} ${db.limitKn} ${tr('knots')}.</span>`; }
-    else if (f && f.inZone && f.kn <= db.limitKn) { ban.className = 'banner ok'; ban.innerHTML = `<b>${tr('inside')}</b><span>${tr('thanks')} · ${f.kn.toFixed(1)} / ${db.limitKn} ${tr('knots')}</span>`; }
-    else { ban.className = 'banner'; ban.innerHTML = ''; }
+    document.querySelector('.skipper').dataset.state = f && f.over ? 'over' : f && f.inZone ? 'zone' : 'safe';
+    // gauge: 270° arc is 100 units; full scale 30 kn, mark sits at the limit
+    document.getElementById('arc').style.strokeDashoffset = 100 - Math.min(100, (f ? f.kn : 0) / 30 * 100);
+    document.getElementById('mark').style.transform = `rotate(${-135 + db.limitKn / 30 * 270}deg)`;
+    const setBan = (cls, h) => { ban.className = cls; if (ban._html !== h) ban.innerHTML = ban._html = h; };
+    if (f && f.over) { setBan('banner over', `<b>${tr('slowNow')}</b><span>${tr('slowSub')} ${db.limitKn} ${tr('knots')}.</span>`); }
+    else if (f && f.inZone && f.kn <= db.limitKn) { setBan('banner ok', `<b>${tr('inside')}</b><span>${tr('thanks')} · ${f.kn.toFixed(1)} / ${db.limitKn} ${tr('knots')}</span>`); }
+    else setBan('banner', '');
     const nz = document.getElementById('nz');
-    if (f && !f.inZone) { const n = nearestZone(f.lon, f.lat); nz.textContent = n ? (n.d < 1000 ? Math.round(n.d) + ' m' : (n.d / 1000).toFixed(1) + ' km') : '–'; }
-    else nz.textContent = f ? '0 m' : '–';
+    if (f && !f.inZone) { const n = nearestZone(f.lon, f.lat); nz.textContent = n ? (n.d < 1000 ? Math.round(n.d) + ' ' + tr('unitM') : (n.d / 1000).toFixed(1) + ' ' + tr('unitKm')) : '–'; }
+    else nz.textContent = f ? '0 ' + tr('unitM') : '–';
     document.getElementById('gpsinfo').textContent = f && f.acc && !trip?.simulated ? `${tr('gpsAcc')}: ±${Math.round(f.acc)} m` : '';
     if (map) {
       map.set('tracks', trip ? [trip.pts] : []);
@@ -339,7 +359,7 @@
     hs.forEach(c => { const a = 0.25 + 0.6 * c.share; c.color = c.over ? `rgba(214,47,47,${a.toFixed(2)})` : 'rgba(31,122,72,0.35)'; });
     $app.innerHTML = `<h1>Speeding hotspots in feeding zones</h1>
       <p class="lead">For rangers and the reserve team: each square is about 500 m across. Red squares are where boats went faster than their limit inside a seagrass zone; the darker, the larger the share of readings over the limit.</p>
-      <p class="muted small">${all.length} trips on this device (${real.length} real, ${all.length - real.length} simulated). In this prototype, trips from other phones are added by importing their exported files.</p>
+      <p class="muted small">${all.length} trip${all.length === 1 ? '' : 's'} on this device (${real.length} real, ${all.length - real.length} simulated). In this prototype, trips from other phones are added by importing their exported files.</p>
       <div class="btns"><label class="btn"><input type="file" id="imp" accept="application/json,.json" multiple hidden> Import trip files</label><button class="btn" id="fleet">Add 20 simulated trips</button></div>
       <div class="mapwrap"><canvas id="map" aria-label="Hotspot map"></canvas>${mapControls()}</div>
       ${hs.length ? `<table class="simple"><thead><tr><th>Square (centre)</th><th class="num">Trips</th><th class="num">Readings over limit</th><th class="num">Top speed</th></tr></thead><tbody>${hs.slice(0, 10).map(c => `<tr><td>${(c.lat0 + CELL / 2).toFixed(3)}, ${(c.lon0 + CELL / 2).toFixed(3)}</td><td class="num">${c.nTrips}</td><td class="num">${c.over} of ${c.n}</td><td class="num">${c.maxKn.toFixed(1)} kn</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No trips through feeding zones yet.</div>'}`;
@@ -351,7 +371,7 @@
         try { const j = JSON.parse(await file.text()); (j.trips || []).forEach(t => { if (t.app === 'hadi' && Array.isArray(t.pts) && !db.trips.some(x => x.start === t.start && x.pts.length === t.pts.length)) { db.trips.push(Object.assign(t, { id: 't' + t.start.toString(36) + Math.random().toString(36).slice(2, 5), imported: true })); added++; } }); }
         catch (err) { toast('Could not read ' + file.name); }
       }
-      save(); toast(added + ' trips imported'); viewRangers();
+      save(); toast(added + (added === 1 ? ' trip imported' : ' trips imported')); viewRangers();
     });
     document.getElementById('fleet').onclick = () => { simulateFleet(20); save(); viewRangers(); };
   }
@@ -384,6 +404,10 @@
     const m = D.meta;
     $app.innerHTML = `<h1>About Hadi</h1>
       <p class="lead">Hadi (هادي, "slow and calm") warns skippers when they cross seagrass beds where dugongs feed around the Marawah Marine Biosphere Reserve, and shows rangers where boats speed through them.</p>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+        <img src="dugong.jpg" alt="Dugong grazing on shallow seagrass in clear coastal waters" style="width:100%;max-height:260px;object-fit:cover;display:block">
+        <div style="padding:12px 16px;font-size:13px" class="muted">Abu Dhabi is home to ~3,000 dugongs, mostly in the Marawah Marine Biosphere Reserve and Al Yasat. They feed exclusively on shallow seagrass and surface every few minutes to breathe.</div>
+      </div>
       <div class="grid2">
         <div class="card"><h2>Where the zones come from</h2>
           <p>Seagrass beds from the <b>Allen Coral Atlas</b> benthic habitat map (${esc(m.source)}), processed in Google Earth Engine: seagrass pixels resampled to ${m.scaleM} m, widened by about ${m.bufferM} m so that nearby beds join into one zone, simplified, and patches under ${m.minKm2} km² dropped.</p>
@@ -410,6 +434,11 @@
     else viewSkipper();
   }
   document.getElementById('lang').addEventListener('click', () => { db.lang = db.lang === 'ar' ? 'en' : 'ar'; save(); render(); });
+  document.getElementById('theme').addEventListener('click', () => {
+    const el = document.documentElement, t = el.dataset.theme === 'light' ? 'dark' : 'light';
+    el.dataset.theme = t; try { localStorage.setItem('hadi-theme', t); } catch (e) { }
+    paintTheme();
+  });
   window.addEventListener('hashchange', render);
   window.addEventListener('beforeunload', e => { if (trip) { e.preventDefault(); e.returnValue = ''; } });
   render();
