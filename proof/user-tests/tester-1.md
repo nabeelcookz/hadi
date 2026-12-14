@@ -1,6 +1,6 @@
 # User review 1: Fisherman's son
 
-- **Date:** 2026-12-11
+- **Date:** 2026-12-14
 - **Participant:** University student from a fishing family (Hadi)
 - **Context:** His father fishes locally and uses apps in Arabic
 - **How it was tested:** Live mobile browser test (375px) with guided walkthrough

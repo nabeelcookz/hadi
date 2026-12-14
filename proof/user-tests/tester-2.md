@@ -1,6 +1,6 @@
 # User review 2: Recreational fisherman
 
-- **Date:** 2026-12-10
+- **Date:** 2026-12-15
 - **Participant:** Recreational boat owner who fishes on weekends (Hadi)
 - **Context:** Goes out on weekends and keeps a phone on board
 - **How it was tested:** Live mobile browser test (375px) with guided walkthrough
