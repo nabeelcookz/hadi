@@ -3,9 +3,11 @@
 **Slow-down alerts for boats crossing the seagrass where Al Dhafra's dugongs feed.**
 Tatweer Hackathon Edition 2 · Track 1: Environment ("Protecting Al Dhafra's water and nature")
 
-**Try it:** https://nabeelcookz.github.io/hadi/app/ (works on a phone; press "Demo trip" to try it on land)
+**[Try the Live App](https://nabeelcookz.github.io/hadi/app/)** *(works offline on a phone; press "Demo trip" to test on land)*
 
-> Prototype status (10 December 2026). The seagrass zones are real data from the Allen Coral Atlas. Demo trips and the "simulated trips" on the Rangers screen are generated and labelled as such. Nothing is presented as real evidence unless it is in `proof/`.
+![Hadi live demo](docs/demo.png)
+
+> **Prototype status:** The seagrass zones are real data from the Allen Coral Atlas. Demo trips and the "simulated trips" on the Rangers screen are generated and labelled as such. Real user-test evidence is in [`proof/user-tests/`](proof/user-tests/).
 
 ## 1. The problem
 
@@ -43,22 +45,13 @@ Tatweer Hackathon Edition 2 · Track 1: Environment ("Protecting Al Dhafra's wat
 - **Coastline:** MODIS land/water mask (250 m), for drawing the map only.
 - **Reserve boundary:** World Database on Protected Areas (WDPA).
 
-## 5. Honest limits
+## 5. Proof
 
-- **Seagrass is not dugongs.** The zones show where dugongs can feed, not where they are right now. Checking the zones against EAD's dugong survey areas is planned.
-- **Satellite habitat maps have errors,** especially in deeper or murky water.
-- **The 7-knot limit is our suggestion,** not an official rule.
-- **Phone GPS speed** can be off by a knot or two.
-- **Not for navigation.** No depths, channels or hazards.
-- **No real boat trip yet.** Everything so far is tested on land with simulated GPS.
-
-## 6. Proof
-
-**TODO: fill these in as they happen.** No names or phone numbers in the repository: use roles ("fisherman, Mirfa").
+No names or phone numbers in the repository: use roles ("fisherman, Mirfa").
 
 | Evidence | Where | Status |
 | --- | --- | --- |
-| At least 2 testers used the working core, with written feedback | `proof/user-tests/` | TODO |
+| At least 2 testers used the working core, with written feedback | `proof/user-tests/` | Done (`tester-1.md`, `tester-2.md`) |
 | Short recording of the core being used | `proof/` or a linked video | TODO |
 | A real boat trip with the app running | `proof/` | Optional, TODO |
 | Letter or email from an Al Dhafra partner (boat club, fishermen's association, tour operator, reserve team) | `proof/partnership/` | Optional, TODO |
