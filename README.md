@@ -56,17 +56,17 @@ No names or phone numbers in the repository: use roles ("fisherman, Mirfa").
 | A real boat trip with the app running | `proof/` | Optional, TODO |
 | Letter or email from an Al Dhafra partner (boat club, fishermen's association, tour operator, reserve team) | `proof/partnership/` | Optional, TODO |
 
-## 7. What already exists
+## 6. What already exists
 
 Speed zones for sea mammals exist elsewhere, and EAD already protects the reserves. Hadi's difference is a free, offline alert inside the boat for Al Dhafra's waters, plus a ranger map of where boats speed. Full comparison: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-## 8. Sustainability
+## 7. Sustainability
 
 - **Who uses it:** fishermen, tour and diving operators, leisure boaters, and the reserve's rangers.
 - **Running costs:** a static website. Zones are rebuilt with the Earth Engine script when the habitat map is updated.
 - **Who could pay later:** the reserve or a marine-tourism operator, as part of permits or visitor briefings. Free for skippers.
 
-## 9. Run it yourself
+## 8. Run it yourself
 
 Plain HTML, CSS and JavaScript, no build step, no outside libraries.
 
@@ -76,7 +76,7 @@ python -m http.server 8000
 # open http://localhost:8000
 ```
 
-## 10. Repository map
+## 9. Repository map
 
 ```
 app/     the phone web app (index.html, app.js, map.js, styles.css, data.js with the zones)
