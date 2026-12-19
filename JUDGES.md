@@ -2,7 +2,7 @@
 
 Everything needed to check the submission is on this page. Track 1: Environment.
 
-- Pitch video: https://youtu.be/afjBMhsHSNw
+- Demo video: https://youtu.be/afjBMhsHSNw
 - Live app: https://nabeelcookz.github.io/hadi/app/
 - Main README: [README.md](README.md)
 - Real-user evidence: [proof/user-tests/](proof/user-tests/)
