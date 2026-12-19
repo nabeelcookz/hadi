@@ -20,7 +20,39 @@
       tripSaved: 'Trip saved. See it under Trips.', denied: 'Location permission was refused. Allow it in your browser settings, or use the demo trip.',
       nextZone: 'Nearest feeding zone', inZoneFor: 'In zones', overFor: 'Too fast in zones', alerts: 'Alerts',
       demoNote: 'Simulated trip: positions are generated, not real.',
-      unitM: 'm', unitKm: 'km', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fitAll: 'Show whole area', mapSlow: 'Map of seagrass slow zones', toLight: 'Switch to light theme', toDark: 'Switch to dark theme'
+      unitM: 'm', unitKm: 'km', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fitAll: 'Show whole area', mapSlow: 'Map of seagrass slow zones', toLight: 'Switch to light theme', toDark: 'Switch to dark theme',
+      tripsTitle: 'Your trips',
+      tripsLead: 'Trips stay on this phone. An exported trip file has times, positions and speeds, and no name, phone number or boat registration. The positions are a GPS path, so the file shows where the boat went, including favourite fishing spots. Share it only if you choose to.',
+      tripMapLabel: 'Trip map', nm: 'nautical miles', limitShort: 'limit', kn: 'kn',
+      btnMap: 'Map', btnExport: 'Export', btnDelete: 'Delete', topSpeed: 'top speed in zones',
+      noTrips: 'No trips yet. Start a trip or a demo trip from the Skipper screen.', exportAll: 'Export all trips',
+      confirmDelete: 'Delete this trip from this phone?', exportWarn: 'This file contains the GPS path of the trip, so it shows where the boat went. Export it?',
+      pillSim: 'simulated', pillImp: 'imported', secU: 's', minU: 'min',
+      rangersTitle: 'Speeding hotspots in feeding zones',
+      rangersLead: 'For rangers and the reserve team: each square is about 500 m across. Red squares are where boats went faster than their limit inside a seagrass zone; the darker, the larger the share of readings over the limit.',
+      tripsHere: 'Trips on this device: {n} ({r} real, {s} simulated). In this prototype, trips from other phones are added by importing their exported files.',
+      importTrips: 'Import trip files', addFleet: 'Add 20 simulated trips', hotMapLabel: 'Hotspot map',
+      thSquare: 'Square (centre)', thTrips: 'Trips', thOver: 'Readings over limit', thTop: 'Top speed', ofWord: 'of',
+      noHot: 'No trips through feeding zones yet.', couldNotRead: 'Could not read {f}', imported: 'Trips imported: {n}',
+      allDeleted: 'All trips deleted.', storageFull: 'Storage is full: export and delete some trips.', confirmWipe: 'Delete all trips on this phone?',
+      aboutTitle: 'About Hadi',
+      aboutLead: 'Hadi (هادي, "slow and calm") warns skippers when they cross seagrass beds where dugongs feed around the Marawah Marine Biosphere Reserve, and shows rangers where boats speed through them.',
+      dugongAlt: 'Dugong grazing on shallow seagrass in clear coastal waters',
+      dugongCap: 'Abu Dhabi is home to about 3,000 dugongs, mostly in the Marawah Marine Biosphere Reserve and Al Yasat. They feed only on shallow seagrass and surface every few minutes to breathe.',
+      zonesTitle: 'Where the zones come from',
+      zonesP1: 'Seagrass beds from the <b>Allen Coral Atlas</b> benthic habitat map ({src}), processed in Google Earth Engine: seagrass pixels resampled to {scale} m, widened by about {buf} m so that nearby beds join into one zone, simplified, and patches under {min} km² dropped.',
+      zonesP2: '<b>{n}</b> zones covering <b>{km} km²</b> in the study area ({bounds}). Seagrass mapped inside the area: about {sg} km².',
+      zonesP3: 'Script: <code>gee/zones.js</code> in the repository. Data processed {made}.',
+      limitsTitle: 'Limits',
+      lim1: '<b>Seagrass is not the same as dugongs.</b> Zones show where dugongs can feed, not where they are now.',
+      lim2: 'The habitat map comes from satellite images and has errors, especially in deeper or murky water.',
+      lim3: 'The {k}-knot limit is our suggestion, not an official rule. It can be changed on the Skipper screen.',
+      lim4: 'Phone GPS speed can be off by a knot or two; the app waits for two readings over the limit before warning.',
+      lim5: '<b>Not for navigation.</b> The map has no depths, channels or hazards.',
+      lim6: 'Trips are saved on the phone only; there is no shared server yet.',
+      settingsTitle: 'Settings on this phone', wipeBtn: 'Delete all trips',
+      keepAwakeOn: 'Screen kept on during the trip', keepAwakeOff: 'This browser cannot keep the screen on: keep the phone unlocked with the app open.',
+      limitHint: 'Our suggested limit is 7 knots.'
     },
     ar: {
       navSkipper: 'الربّان', navTrips: 'الرحلات', navRangers: 'الحرّاس', navAbout: 'عن التطبيق', lang: 'English',
@@ -32,7 +64,39 @@
       tripSaved: 'حُفظت الرحلة. تجدها في الرحلات.', denied: 'رُفض إذن الموقع. اسمح به من إعدادات المتصفح أو استخدم الرحلة التجريبية.',
       nextZone: 'أقرب منطقة رعي', inZoneFor: 'داخل المناطق', overFor: 'سرعة زائدة في المناطق', alerts: 'التنبيهات',
       demoNote: 'رحلة محاكاة: المواقع مولّدة وليست حقيقية.',
-      unitM: 'م', unitKm: 'كم', zoomIn: 'تكبير', zoomOut: 'تصغير', fitAll: 'عرض المنطقة كاملة', mapSlow: 'خريطة مناطق التهدئة في الأعشاب البحرية', toLight: 'التبديل إلى المظهر الفاتح', toDark: 'التبديل إلى المظهر الداكن'
+      unitM: 'م', unitKm: 'كم', zoomIn: 'تكبير', zoomOut: 'تصغير', fitAll: 'عرض المنطقة كاملة', mapSlow: 'خريطة مناطق التهدئة في الأعشاب البحرية', toLight: 'التبديل إلى المظهر الفاتح', toDark: 'التبديل إلى المظهر الداكن',
+      tripsTitle: 'رحلاتك',
+      tripsLead: 'تبقى الرحلات على هذا الهاتف. ملف الرحلة المُصدَّر فيه الأوقات والمواقع والسرعات، ولا يحتوي اسماً ولا رقم هاتف ولا رقم تسجيل القارب. المواقع هي مسار GPS، فالملف يُظهر أين ذهب القارب، بما في ذلك أماكن الصيد المفضلة. لا تشاركه إلا إن اخترت ذلك.',
+      tripMapLabel: 'خريطة الرحلة', nm: 'ميل بحري', limitShort: 'الحد', kn: 'عقدة',
+      btnMap: 'الخريطة', btnExport: 'تصدير', btnDelete: 'حذف', topSpeed: 'أعلى سرعة في المناطق',
+      noTrips: 'لا توجد رحلات بعد. ابدأ رحلة أو رحلة تجريبية من شاشة الربّان.', exportAll: 'تصدير كل الرحلات',
+      confirmDelete: 'حذف هذه الرحلة من هذا الهاتف؟', exportWarn: 'يحتوي هذا الملف على مسار GPS للرحلة، فهو يُظهر أين ذهب القارب. هل تريد تصديره؟',
+      pillSim: 'محاكاة', pillImp: 'مستورد', secU: 'ث', minU: 'د',
+      rangersTitle: 'بؤر السرعة الزائدة في مناطق الرعي',
+      rangersLead: 'للحرّاس وفريق المحمية: عرض كل مربع نحو 500 م. المربعات الحمراء هي الأماكن التي تجاوزت فيها القوارب حدّها داخل منطقة أعشاب بحرية، وكلما اشتدّ لونها زادت نسبة القراءات فوق الحد.',
+      tripsHere: 'الرحلات على هذا الجهاز: {n} ({r} حقيقية، {s} محاكاة). في هذا النموذج تُضاف رحلات الهواتف الأخرى باستيراد ملفاتها المُصدَّرة.',
+      importTrips: 'استيراد ملفات الرحلات', addFleet: 'إضافة 20 رحلة محاكاة', hotMapLabel: 'خريطة البؤر',
+      thSquare: 'المربع (المركز)', thTrips: 'الرحلات', thOver: 'قراءات فوق الحد', thTop: 'أعلى سرعة', ofWord: 'من',
+      noHot: 'لا توجد رحلات عبر مناطق الرعي بعد.', couldNotRead: 'تعذّرت قراءة {f}', imported: 'الرحلات المستوردة: {n}',
+      allDeleted: 'حُذفت كل الرحلات.', storageFull: 'المساحة ممتلئة: صدّر بعض الرحلات واحذفها.', confirmWipe: 'حذف كل الرحلات على هذا الهاتف؟',
+      aboutTitle: 'عن هادي',
+      aboutLead: 'هادي ("هادئ وبطيء") ينبّه الربابنة عندما يعبرون أعشاباً بحرية يرعى فيها الأطوم حول محمية مروح للمحيط الحيوي البحرية، ويُري الحرّاس أين تسرع القوارب فيها.',
+      dugongAlt: 'أطوم يرعى على أعشاب بحرية في مياه ساحلية ضحلة صافية',
+      dugongCap: 'تضم أبوظبي نحو 3,000 من الأطوم، معظمها في محمية مروح للمحيط الحيوي البحرية والياسات. يتغذى الأطوم على الأعشاب البحرية الضحلة فقط ويصعد كل بضع دقائق ليتنفس.',
+      zonesTitle: 'من أين تأتي المناطق',
+      zonesP1: 'أعشاب بحرية من خريطة الموائل القاعية في <b>أطلس الشعاب المرجانية</b> (Allen Coral Atlas)، معالَجة في Google Earth Engine: أُعيدت عينة بكسلات الأعشاب إلى {scale} م، ووُسّعت بنحو {buf} م لتتصل الرقع القريبة في منطقة واحدة، ثم بُسّطت، وحُذفت الرقع الأصغر من {min} كم².',
+      zonesP2: '<b>{n}</b> منطقة تغطي <b>{km} كم²</b> في منطقة الدراسة ({bounds}). مساحة الأعشاب المرسومة داخل المنطقة نحو {sg} كم².',
+      zonesP3: 'السكربت: <code>gee/zones.js</code> في المستودع. تاريخ معالجة البيانات: {made}.',
+      limitsTitle: 'حدود التطبيق',
+      lim1: '<b>الأعشاب البحرية ليست الأطوم نفسه.</b> المناطق تُظهر أين يمكن أن يرعى الأطوم، لا أين هو الآن.',
+      lim2: 'تأتي خريطة الموائل من صور الأقمار الصناعية وفيها أخطاء، خاصة في المياه الأعمق أو العكرة.',
+      lim3: 'حد {k} عقدة اقتراح منا وليس قاعدة رسمية. يمكن تغييره من شاشة الربّان.',
+      lim4: 'قد تخطئ سرعة GPS في الهاتف بعقدة أو عقدتين، لذلك ينتظر التطبيق قراءتين فوق الحد قبل التنبيه.',
+      lim5: '<b>ليس للملاحة.</b> الخريطة بلا أعماق أو قنوات أو مخاطر.',
+      lim6: 'تُحفظ الرحلات على الهاتف فقط، ولا يوجد خادم مشترك بعد.',
+      settingsTitle: 'إعدادات هذا الهاتف', wipeBtn: 'حذف كل الرحلات',
+      keepAwakeOn: 'تبقى الشاشة مضاءة أثناء الرحلة', keepAwakeOff: 'لا يستطيع هذا المتصفح إبقاء الشاشة مضاءة: أبقِ الهاتف مفتوحاً والتطبيق ظاهراً.',
+      limitHint: 'الحد الذي نقترحه هو 7 عقد.'
     }
   };
 
@@ -42,13 +106,14 @@
   db.trips = db.trips || []; db.limitKn = db.limitKn || 7;
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(db)); return true; }
-    catch (e) { toast('Storage is full: export and delete some trips.'); return false; }
+    catch (e) { toast(tr('storageFull')); return false; }
   }
   const tr = k => (T[db.lang] || T.en)[k] || T.en[k] || k;
+  const trf = (k, o) => Object.keys(o || {}).reduce((t, x) => t.split('{' + x + '}').join(o[x]), tr(k));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
-  const fmtDT = ms => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const mins = s => s < 60 ? Math.round(s) + ' s' : Math.round(s / 60) + ' min';
+  const fmtDT = ms => new Date(ms).toLocaleString(db.lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const mins = s => s < 60 ? Math.round(s) + ' ' + tr('secU') : Math.round(s / 60) + ' ' + tr('minU');
 
   /* ---------- geometry ---------- */
   function hav(a, b) {
@@ -112,6 +177,20 @@
   }
 
   /* ---------- trip engine ---------- */
+  let wake = null;
+  async function holdScreen() {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (wake) return;
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; paintSkipper(); });
+      paintSkipper();
+    } catch (e) { wake = null; }
+  }
+  function releaseScreen() { try { if (wake) wake.release(); } catch (e) { } wake = null; }
+  // the browser drops the lock when the page is hidden; take it again when the skipper comes back
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && trip) holdScreen(); });
+
   let trip = null, watchId = null, simTimer = null, lastFix = null, overCount = 0, lastAlert = 0, map = null;
 
   function newTrip(kind) {
@@ -141,7 +220,7 @@
   function startGps() {
     if (!('geolocation' in navigator)) { toast(tr('noGps')); return; }
     stopAll();
-    trip = newTrip('gps'); lastFix = null; overCount = 0; beepUnlock();
+    trip = newTrip('gps'); lastFix = null; overCount = 0; beepUnlock(); holdScreen();
     watchId = navigator.geolocation.watchPosition(
       p => onFix(p.coords.longitude, p.coords.latitude, p.timestamp || Date.now(), p.coords.speed, p.coords.accuracy),
       err => { toast(err.code === 1 ? tr('denied') : tr('noGps')); },
@@ -167,7 +246,7 @@
   }
   function startDemo() {
     stopAll();
-    trip = newTrip('demo'); lastFix = null; overCount = 0; beepUnlock();
+    trip = newTrip('demo'); lastFix = null; overCount = 0; beepUnlock(); holdScreen();
     const route = demoRoute(), total = hav(route[0], route[1]);
     let pos = 0, t = Date.now(), kn = 22, calm = 0;
     if (map) { map.set('route', route); map.follow = true; }
@@ -191,6 +270,7 @@
   function stopAll() {
     if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
     watchId = null; if (simTimer) clearInterval(simTimer); simTimer = null;
+    releaseScreen();
   }
   function finishTrip() {
     stopAll();
@@ -257,7 +337,7 @@
             <div><div class="label">${tr('status')}</div><div id="st" class="st">${tr('outside')}</div></div>
             <div><div class="label">${tr('nextZone')}</div><div id="nz">–</div></div>
             <div><label class="label" for="lim">${tr('limit')}</label>
-              <div class="limit"><input id="lim" type="number" min="3" max="20" step="1" inputmode="numeric" value="${db.limitKn}"> <span>${tr('knots')}</span></div></div>
+              <div class="limit"><input id="lim" type="number" min="3" max="20" step="1" inputmode="numeric" value="${db.limitKn}"> <span>${tr('knots')}</span></div><div class="muted small" id="limhint"></div></div>
           </div>
         </div>
         <div class="mapwrap"><canvas id="map" aria-label="${tr('mapSlow')}"></canvas>${mapControls()}</div>
@@ -270,7 +350,7 @@
       </section>`;
     mountMap(document.getElementById('map'));
     bindMapControls();
-    document.getElementById('lim').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 3 && v <= 20) { db.limitKn = v; save(); } else e.target.value = db.limitKn; });
+    document.getElementById('lim').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 3 && v <= 20) { db.limitKn = v; save(); paintSkipper(); } else e.target.value = db.limitKn; });
     document.getElementById('snd').addEventListener('change', e => { db.sound = e.target.checked; save(); });
     paintSkipper();
   }
@@ -299,7 +379,11 @@
     const nz = document.getElementById('nz');
     if (f && !f.inZone) { const n = nearestZone(f.lon, f.lat); nz.textContent = n ? (n.d < 1000 ? Math.round(n.d) + ' ' + tr('unitM') : (n.d / 1000).toFixed(1) + ' ' + tr('unitKm')) : '–'; }
     else nz.textContent = f ? '0 ' + tr('unitM') : '–';
-    document.getElementById('gpsinfo').textContent = f && f.acc && !trip?.simulated ? `${tr('gpsAcc')}: ±${Math.round(f.acc)} m` : '';
+    const info = [];
+    if (f && f.acc && !trip?.simulated) info.push(`${tr('gpsAcc')}: ±${Math.round(f.acc)} m`);
+    if (trip && !trip.simulated) info.push(wake ? tr('keepAwakeOn') : ('wakeLock' in navigator ? '' : tr('keepAwakeOff')));
+    document.getElementById('gpsinfo').textContent = info.filter(Boolean).join(' · ');
+    const lh = document.getElementById('limhint'); if (lh) lh.textContent = db.limitKn !== 7 ? tr('limitHint') : '';
     if (map) {
       map.set('tracks', trip ? [trip.pts] : []);
       map.set('boat', f ? { lon: f.lon, lat: f.lat, heading: f.heading, over: f.over, acc: trip && !trip.simulated ? f.acc : 0 } : null);
@@ -310,20 +394,20 @@
   function viewTrips() {
     setNav('trips');
     const rows = db.trips.map(t => { const s = summary(t); return `<li class="card trip">
-      <div class="row-head"><div><b>${fmtDT(t.start)}</b> ${t.simulated ? '<span class="pill">simulated</span>' : ''}${t.imported ? '<span class="pill">imported</span>' : ''}
-      <div class="muted small">${(s.dist / 1852).toFixed(1)} nautical miles · ${mins(s.mins)} · limit ${t.limitKn} kn</div></div>
-      <div class="btns"><button class="btn small" data-show="${t.id}">Map</button><button class="btn small" data-exp="${t.id}">Export</button><button class="btn small danger" data-del="${t.id}">Delete</button></div></div>
-      <div class="stats"><div><b>${mins(s.inZ)}</b><span>${tr('inZoneFor')}</span></div><div class="${s.over ? 'bad' : ''}"><b>${mins(s.over)}</b><span>${tr('overFor')}</span></div><div><b>${t.alerts}</b><span>${tr('alerts')}</span></div><div><b>${s.maxIn.toFixed(1)} kn</b><span>top speed in zones</span></div></div></li>`; }).join('');
-    $app.innerHTML = `<h1>Your trips</h1>
-      <p class="lead">Trips stay on this phone. Exporting a trip gives a file with times, positions and speeds only: no name, phone number or boat registration.</p>
-      <div class="mapwrap short"><canvas id="map" aria-label="Trip map"></canvas>${mapControls()}</div>
-      ${rows ? `<ul class="list">${rows}</ul>` : '<div class="empty">No trips yet. Start a trip or a demo trip from the Skipper screen.</div>'}
-      ${db.trips.length ? '<div class="btns"><button class="btn" id="expall">Export all trips</button></div>' : ''}`;
+      <div class="row-head"><div><b>${fmtDT(t.start)}</b> ${t.simulated ? `<span class="pill">${tr('pillSim')}</span>` : ''}${t.imported ? `<span class="pill">${tr('pillImp')}</span>` : ''}
+      <div class="muted small">${(s.dist / 1852).toFixed(1)} ${tr('nm')} · ${mins(s.mins)} · ${tr('limitShort')} ${t.limitKn} ${tr('kn')}</div></div>
+      <div class="btns"><button class="btn small" data-show="${t.id}">${tr('btnMap')}</button><button class="btn small" data-exp="${t.id}">${tr('btnExport')}</button><button class="btn small danger" data-del="${t.id}">${tr('btnDelete')}</button></div></div>
+      <div class="stats"><div><b>${mins(s.inZ)}</b><span>${tr('inZoneFor')}</span></div><div class="${s.over ? 'bad' : ''}"><b>${mins(s.over)}</b><span>${tr('overFor')}</span></div><div><b>${t.alerts}</b><span>${tr('alerts')}</span></div><div><b>${s.maxIn.toFixed(1)} ${tr('kn')}</b><span>${tr('topSpeed')}</span></div></div></li>`; }).join('');
+    $app.innerHTML = `<h1>${tr('tripsTitle')}</h1>
+      <p class="lead">${tr('tripsLead')}</p>
+      <div class="mapwrap short"><canvas id="map" aria-label="${tr('tripMapLabel')}"></canvas>${mapControls()}</div>
+      ${rows ? `<ul class="list">${rows}</ul>` : `<div class="empty">${tr('noTrips')}</div>`}
+      ${db.trips.length ? `<div class="btns"><button class="btn" id="expall">${tr('exportAll')}</button></div>` : ''}`;
     mountMap(document.getElementById('map')); bindMapControls();
     if (db.trips[0]) showTrip(db.trips[0]);
     $app.querySelectorAll('[data-show]').forEach(b => b.onclick = () => showTrip(db.trips.find(t => t.id === b.dataset.show)));
     $app.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => download([db.trips.find(t => t.id === b.dataset.exp)]));
-    $app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Delete this trip from this phone?')) return; db.trips = db.trips.filter(t => t.id !== b.dataset.del); save(); viewTrips(); });
+    $app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm(tr('confirmDelete'))) return; db.trips = db.trips.filter(t => t.id !== b.dataset.del); save(); viewTrips(); });
     const ea = document.getElementById('expall'); if (ea) ea.onclick = () => download(db.trips);
   }
   function showTrip(t) {
@@ -333,6 +417,7 @@
     map.fit([b[0] - 0.01, b[1] - 0.01, b[2] + 0.01, b[3] + 0.01], 20);
   }
   function download(trips) {
+    if (!confirm(tr('exportWarn'))) return;
     const clean = trips.map(t => ({ app: 'hadi', v: 1, kind: t.kind, simulated: !!t.simulated, start: t.start, end: t.end, limitKn: t.limitKn, alerts: t.alerts, pts: t.pts }));
     const blob = new Blob([JSON.stringify({ trips: clean }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hadi-trips-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -357,21 +442,21 @@
     const all = db.trips, real = all.filter(t => !t.simulated);
     const hs = hotspots(all);
     hs.forEach(c => { const a = 0.25 + 0.6 * c.share; c.color = c.over ? `rgba(214,47,47,${a.toFixed(2)})` : 'rgba(31,122,72,0.35)'; });
-    $app.innerHTML = `<h1>Speeding hotspots in feeding zones</h1>
-      <p class="lead">For rangers and the reserve team: each square is about 500 m across. Red squares are where boats went faster than their limit inside a seagrass zone; the darker, the larger the share of readings over the limit.</p>
-      <p class="muted small">${all.length} trip${all.length === 1 ? '' : 's'} on this device (${real.length} real, ${all.length - real.length} simulated). In this prototype, trips from other phones are added by importing their exported files.</p>
-      <div class="btns"><label class="btn"><input type="file" id="imp" accept="application/json,.json" multiple hidden> Import trip files</label><button class="btn" id="fleet">Add 20 simulated trips</button></div>
-      <div class="mapwrap"><canvas id="map" aria-label="Hotspot map"></canvas>${mapControls()}</div>
-      ${hs.length ? `<table class="simple"><thead><tr><th>Square (centre)</th><th class="num">Trips</th><th class="num">Readings over limit</th><th class="num">Top speed</th></tr></thead><tbody>${hs.slice(0, 10).map(c => `<tr><td>${(c.lat0 + CELL / 2).toFixed(3)}, ${(c.lon0 + CELL / 2).toFixed(3)}</td><td class="num">${c.nTrips}</td><td class="num">${c.over} of ${c.n}</td><td class="num">${c.maxKn.toFixed(1)} kn</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No trips through feeding zones yet.</div>'}`;
+    $app.innerHTML = `<h1>${tr('rangersTitle')}</h1>
+      <p class="lead">${tr('rangersLead')}</p>
+      <p class="muted small">${trf('tripsHere', { n: all.length, r: real.length, s: all.length - real.length })}</p>
+      <div class="btns"><label class="btn"><input type="file" id="imp" accept="application/json,.json" multiple hidden> ${tr('importTrips')}</label><button class="btn" id="fleet">${tr('addFleet')}</button></div>
+      <div class="mapwrap"><canvas id="map" aria-label="${tr('hotMapLabel')}"></canvas>${mapControls()}</div>
+      ${hs.length ? `<table class="simple"><thead><tr><th>${tr('thSquare')}</th><th class="num">${tr('thTrips')}</th><th class="num">${tr('thOver')}</th><th class="num">${tr('thTop')}</th></tr></thead><tbody>${hs.slice(0, 10).map(c => `<tr><td>${(c.lat0 + CELL / 2).toFixed(3)}, ${(c.lon0 + CELL / 2).toFixed(3)}</td><td class="num">${c.nTrips}</td><td class="num">${c.over} ${tr('ofWord')} ${c.n}</td><td class="num">${c.maxKn.toFixed(1)} ${tr('kn')}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">${tr('noHot')}</div>`}`;
     mountMap(document.getElementById('map')); bindMapControls();
     map.set('cells', hs);
     document.getElementById('imp').addEventListener('change', async e => {
       let added = 0;
       for (const file of e.target.files) {
         try { const j = JSON.parse(await file.text()); (j.trips || []).forEach(t => { if (t.app === 'hadi' && Array.isArray(t.pts) && !db.trips.some(x => x.start === t.start && x.pts.length === t.pts.length)) { db.trips.push(Object.assign(t, { id: 't' + t.start.toString(36) + Math.random().toString(36).slice(2, 5), imported: true })); added++; } }); }
-        catch (err) { toast('Could not read ' + file.name); }
+        catch (err) { toast(trf('couldNotRead', { f: file.name })); }
       }
-      save(); toast(added + (added === 1 ? ' trip imported' : ' trips imported')); viewRangers();
+      save(); toast(trf('imported', { n: added })); viewRangers();
     });
     document.getElementById('fleet').onclick = () => { simulateFleet(20); save(); viewRangers(); };
   }
@@ -402,27 +487,27 @@
   function viewAbout() {
     setNav('about');
     const m = D.meta;
-    $app.innerHTML = `<h1>About Hadi</h1>
-      <p class="lead">Hadi (هادي, "slow and calm") warns skippers when they cross seagrass beds where dugongs feed around the Marawah Marine Biosphere Reserve, and shows rangers where boats speed through them.</p>
+    $app.innerHTML = `<h1>${tr('aboutTitle')}</h1>
+      <p class="lead">${tr('aboutLead')}</p>
       <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
-        <img src="dugong.jpg" alt="Dugong grazing on shallow seagrass in clear coastal waters" style="width:100%;max-height:260px;object-fit:cover;display:block">
-        <div style="padding:12px 16px;font-size:13px" class="muted">Abu Dhabi is home to ~3,000 dugongs, mostly in the Marawah Marine Biosphere Reserve and Al Yasat. They feed exclusively on shallow seagrass and surface every few minutes to breathe.</div>
+        <img src="dugong.jpg" alt="${tr('dugongAlt')}" style="width:100%;max-height:260px;object-fit:cover;display:block">
+        <div style="padding:12px 16px;font-size:13px" class="muted">${tr('dugongCap')}</div>
       </div>
       <div class="grid2">
-        <div class="card"><h2>Where the zones come from</h2>
-          <p>Seagrass beds from the <b>Allen Coral Atlas</b> benthic habitat map (${esc(m.source)}), processed in Google Earth Engine: seagrass pixels resampled to ${m.scaleM} m, widened by about ${m.bufferM} m so that nearby beds join into one zone, simplified, and patches under ${m.minKm2} km² dropped.</p>
-          <p><b>${m.nZones}</b> zones covering <b>${m.zoneKm2} km²</b> in the study area (${m.bounds.join(', ')}). Seagrass mapped inside the area: about ${m.seagrassKm2} km².</p>
-          <p class="muted small">Script: <code>gee/zones.js</code> in the repository. Data processed ${esc(m.made)}.</p></div>
-        <div class="card"><h2>Honest limits</h2><ul>
-          <li><b>Seagrass is not the same as dugongs.</b> Zones show where dugongs can feed, not where they are now.</li>
-          <li>The habitat map comes from satellite images and has errors, especially in deeper or murky water.</li>
-          <li>The ${db.limitKn}-knot limit is our suggestion, not an official rule. It can be changed on the Skipper screen.</li>
-          <li>Phone GPS speed can be off by a knot or two; the app waits for two readings over the limit before warning.</li>
-          <li><b>Not for navigation.</b> The map has no depths, channels or hazards.</li>
-          <li>Trips are saved on the phone only; there is no shared server yet.</li></ul></div>
+        <div class="card"><h2>${tr('zonesTitle')}</h2>
+          <p>${trf('zonesP1', { src: esc(m.source), scale: m.scaleM, buf: m.bufferM, min: m.minKm2 })}</p>
+          <p>${trf('zonesP2', { n: m.nZones, km: m.zoneKm2, bounds: m.bounds.join(', '), sg: m.seagrassKm2 })}</p>
+          <p class="muted small">${trf('zonesP3', { made: esc(m.made) })}</p></div>
+        <div class="card"><h2>${tr('limitsTitle')}</h2><ul>
+          <li>${tr('lim1')}</li>
+          <li>${tr('lim2')}</li>
+          <li>${trf('lim3', { k: db.limitKn })}</li>
+          <li>${tr('lim4')}</li>
+          <li>${tr('lim5')}</li>
+          <li>${tr('lim6')}</li></ul></div>
       </div>
-      <div class="card section"><h2>Settings on this phone</h2><div class="btns"><button class="btn danger" id="wipe">Delete all trips</button></div></div>`;
-    document.getElementById('wipe').onclick = () => { if (confirm('Delete all trips on this phone?')) { db.trips = []; save(); toast('All trips deleted.'); } };
+      <div class="card section"><h2>${tr('settingsTitle')}</h2><div class="btns"><button class="btn danger" id="wipe">${tr('wipeBtn')}</button></div></div>`;
+    document.getElementById('wipe').onclick = () => { if (confirm(tr('confirmWipe'))) { db.trips = []; save(); toast(tr('allDeleted')); } };
   }
 
   function render() {
@@ -442,6 +527,9 @@
   window.addEventListener('hashchange', render);
   window.addEventListener('beforeunload', e => { if (trip) { e.preventDefault(); e.returnValue = ''; } });
   render();
+
+  // after one visit with signal, the app opens with no signal (see sw.js)
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
 
   window.__hadi = { zoneAt, nearestZone, summary, hotspots, db: () => db }; // for automated tests
 })();
