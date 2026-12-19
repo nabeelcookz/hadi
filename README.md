@@ -84,7 +84,7 @@ The changes were checked in an automated desktop browser at phone width, with a 
 
 ## What already exists
 
-Speed zones for sea mammals are an old idea: Florida has legal manatee slow-speed zones, and EAD already protects the Marawah and Al Yasat reserves. We do not claim to be first at that. We found no other Tatweer team working on dugongs, seagrass or boat strikes. What we built differently:
+Speed zones for sea mammals are an old idea: Florida has legal manatee slow-speed zones, and EAD already protects the Marawah and Al Yasat reserves. We do not claim to be first at that. When we checked on 10 December, we found no other Tatweer team working on dugongs, seagrass or boat strikes. What we built differently:
 
 1. A free phone alert inside the boat for Al Dhafra's waters, in Arabic and English, built from open satellite habitat data instead of official zones.
 2. A map for rangers of where boats really speed through feeding grounds, built from trips instead of surveys.
