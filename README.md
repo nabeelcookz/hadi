@@ -6,7 +6,7 @@ Tatweer Hackathon Edition 2 · Track 1: Environment ("Protecting Al Dhafra's wat
 
 **[Open the live app](https://nabeelcookz.github.io/hadi/app/)** (phone browser, no account; press "Demo trip" to try it on land; after one visit it opens with no signal) · [Judges' notes: JUDGES.md](JUDGES.md) · [User tests](proof/user-tests/) · [Prior art](docs/PRIOR_ART.md)
 
-**[Watch the 2-minute demo](https://youtu.be/afjBMhsHSNw)**
+**[Watch the pitch video (1:03)](https://youtu.be/afjBMhsHSNw)**
 
 ![Hadi live demo](docs/demo.png)
 
