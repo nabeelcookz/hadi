@@ -8,6 +8,8 @@ Tatweer Hackathon Edition 2 · Track 1: Environment ("Protecting Al Dhafra's wat
 
 **[Watch the pitch video (1:03)](https://youtu.be/afjBMhsHSNw)**
 
+**[Open the pitch deck (8 slides)](https://nabeelcookz.github.io/hadi/deck/)**
+
 ![Hadi live demo](docs/demo.png)
 
 > Prototype status: the seagrass zones are real data from the Allen Coral Atlas. The demo trip and the "simulated trips" on the Rangers screen are generated and labelled as simulated. The app has not yet been tried on a boat at sea. [JUDGES.md](JUDGES.md) lists what is real and what is simulated, part by part.

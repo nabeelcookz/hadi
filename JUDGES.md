@@ -3,6 +3,7 @@
 Everything needed to check the submission is on this page. Track 1: Environment.
 
 - Demo video: https://youtu.be/afjBMhsHSNw
+- Pitch deck (8 slides): https://nabeelcookz.github.io/hadi/deck/
 - Live app: https://nabeelcookz.github.io/hadi/app/
 - Main README: [README.md](README.md)
 - Real-user evidence: [proof/user-tests/](proof/user-tests/)
