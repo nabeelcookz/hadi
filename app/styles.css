@@ -28,6 +28,28 @@ h1 { font-size: 24px; margin: 8px 0; line-height: 1.25; } h2 { font-size: 16px; 
 .btn.primary { background: #0369a1; border-color: var(--acc); color: #fff; }
 .btn.danger { color: var(--red); border-color: var(--red); }
 .btn.small { padding: 4px 12px; min-height: 36px; font-size: 13px; }
+#go {
+  background: var(--solid);
+  border-color: var(--line);
+  color: var(--ink);
+}
+#demo {
+  background: #f59e0b;
+  border: none;
+  color: #040812;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+  animation: demo-pulse 2s infinite;
+}
+#demo:hover {
+  background: #fbbf24;
+  border: none;
+}
+.dock .btns { gap: 14px; }
+@keyframes demo-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+  70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
 .btn, .theme, .lang, .mapctl button { transition: transform .15s var(--ease), border-color .2s; }
 .btn:hover, .theme:hover, .lang:hover { border-color: var(--acc); }
 .btn:active, .theme:active, .lang:active, .mapctl button:active { transform: scale(.98); }

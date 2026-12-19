@@ -117,6 +117,15 @@
       const p = this.toPx(lon, lat);
       if (p[0] > 20 && p[0] < this.w - 20 && p[1] > 20 && p[1] < this.h - 20) ctx.fillText(name, p[0], p[1]);
     });
+    // subtle mainland region label
+    const rtlRegion = document.body.dir === 'rtl';
+    const rp = this.toPx(53.42, 24.01);
+    if (rp[0] > 40 && rp[0] < this.w - 40 && rp[1] > 20 && rp[1] < this.h - 16) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.font = '600 10px system-ui, sans-serif';
+      ctx.fillText(rtlRegion ? 'ساحل الظفرة' : 'A L   D H A F R A   C O A S T', rp[0], rp[1]);
+    }
     ctx.globalAlpha = 1;
     // hotspot cells
     L.cells.forEach(cell => {
