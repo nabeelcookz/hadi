@@ -40,3 +40,9 @@
 - Request a screen wake lock during active trips.
 - Cache the app so it opens and works offline without cell service.
 - Decide whether skippers should be able to raise the speed limit.
+
+## What we changed afterwards
+
+- The app now asks the browser to keep the screen on during a trip.
+- A service worker now saves the app on the first visit, so it opens with no signal afterwards.
+- The speed limit stays adjustable. The app now shows "Our suggested limit is 7 knots" when the setting differs, and each trip records the limit it ran with.

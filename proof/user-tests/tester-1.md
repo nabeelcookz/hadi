@@ -39,3 +39,8 @@
 
 - Finish the Arabic screens across Trips, Rangers, and About.
 - Tell users that exported trip files contain GPS paths, which show where they went.
+
+## What we changed afterwards
+
+- Trips, Rangers and About now switch fully to Arabic, with right-to-left layout.
+- Exporting a trip now warns that the file contains a GPS path that shows where the boat went.
